@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>≒JOY EVENT CALENDAR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6fb;color:#292638;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+header{background:linear-gradient(135deg,#d9c8ff,#f5d9ed);padding:30px 20px 25px;border-radius:0 0 28px 28px}
+header small{letter-spacing:2px;color:#66517e}
+h1{font-size:25px;margin:10px 0 5px}
+header p{margin:0;color:#66517e;font-size:13px}
+main{padding:18px;max-width:650px;margin:auto}
+.card{background:white;border-radius:18px;padding:17px;margin-bottom:16px;box-shadow:0 3px 15px #2820440c}
+h2{font-size:17px;margin:0 0 14px}
+input,select,textarea{width:100%;padding:12px;margin:5px 0 12px;border:1px solid #ddd8e8;border-radius:10px;font-size:15px;background:white}
+button{border:0;border-radius:12px;padding:12px 16px;background:#8462bb;color:white;font-size:14px;font-weight:bold}
+button:active{opacity:.7}
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.filters button{background:#eeeaf5;color:#655778;padding:9px 12px}
+.filters button.active{background:#8462bb;color:white}
+.event{border-left:4px solid #b99ae5;padding:12px;margin:10px 0;background:#faf9fd;border-radius:0 12px 12px 0}
+.event .date{font-size:13px;color:#8065a4;font-weight:bold}
+.event strong{display:block;margin:5px 0}
+.event small{color:#777}
+.delete{background:#eee;color:#777;padding:7px 10px;margin-top:9px}
+.empty{text-align:center;color:#999;padding:25px 5px;font-size:14px}
+.links a{display:block;color:#7655a9;padding:9px 0;text-decoration:none;border-bottom:1px solid #eee}
+footer{text-align:center;color:#aaa;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<small>≒JOY OFFICIAL FAN EVENT MEMO</small>
+<h1>≒JOY EVENT CALENDAR ♡</h1>
+<p>大好きな予定を、忘れないために。</p>
+</header>
+<main>
+<section class="card">
+<h2>♡ イベントを追加</h2>
+<form id="eventForm">
+<label>イベント名</label>
+<input id="name" placeholder="例：ライブ・お話し会" required>
+<label>開催日</label>
+<input id="date" type="date" required>
+<label>時間</label>
+<input id="time" type="time">
+<label>イベント種類</label>
+<select id="category">
+<option>ライブ・コンサート</option>
+<option>リリースイベント</option>
+<option>お話し会</option>
+<option>オンラインお話し会</option>
+<option>特典会</option>
+<option>その他</option>
+</select>
+<label>会場・場所</label>
+<input id="place" placeholder="例：東京・会場名">
+<label>メモ</label>
+<textarea id="memo" placeholder="持ち物・集合時間など"></textarea>
+<button type="submit">＋ 予定を保存する</button>
+</form>
+</section>
+
+<section class="card">
+<h2>♡ EVENT LIST</h2>
+<div class="filters" id="filters">
+<button class="active" data-filter="すべて">すべて</button>
+<button data-filter="ライブ・コンサート">ライブ</button>
+<button data-filter="リリースイベント">リリイベ</button>
+<button data-filter="お話し会">お話し会</button>
+<button data-filter="オンラインお話し会">オンライン</button>
+<button data-filter="特典会">特典会</button>
+</div>
+<div id="events"></div>
+</section>
+
+<section class="card links">
+<h2>♡ OFFICIAL LINKS</h2>
+<a href="https://nearly-equal-joy.jp/" target="_blank">≒JOY 公式サイト ↗</a>
+<a href="https://x.com/Nearlyequal_joy" target="_blank">≒JOY 公式 X ↗</a>
+<a href="https://www.youtube.com/@Nearlyequal_joy" target="_blank">公式 YouTube ↗</a>
+</section>
+</main>
+<footer>Made with ♡ for ≒JOY</footer>
+
+<script>
+const KEY="joyEvents";
+let events=JSON.parse(localStorage.getItem(KEY)||"[]");
+let filter="すべて";
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(events));
+ render();
+}
+
+function render(){
+ const area=document.getElementById("events");
+ const today=new Date().toISOString().slice(0,10);
+ const list=events.filter(e=>filter==="すべて"||e.category===filter)
+ .sort((a,b)=>a.date.localeCompare(b.date));
+ area.innerHTML="";
+ if(!list.length){
+ area.innerHTML='<div class="empty">まだ予定がありません♡<br>最初の予定を追加してみよう！</div>';
+ return;
+ }
+ list.forEach(e=>{
+ const div=document.createElement("div");
+ div.className="event";
+ const date=document.createElement("div");
+ date.className="date";
+ date.textContent=e.date+(e.time?" "+e.time:"");
+ const title=document.createElement("strong");
+ title.textContent=e.name;
+ const info=document.createElement("small");
+ info.textContent=e.category+" ／ "+(e.place||"場所未定")+(e.memo?" ／ "+e.memo:"");
+ const del=document.createElement("button");
+ del.className="delete";
+ del.textContent="削除";
+ del.onclick=()=>{
+ if(confirm("この予定を削除する？")){
+ events=events.filter(x=>x.id!==e.id);save();
+ }
+ };
+ div.append(date,title,info,document.createElement("br"),del);
+ area.appendChild(div);
+ });
+}
+
+document.getElementById("eventForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ events.push({
+ id:Date.now(),
+ name:document.getElementById("name").value,
+ date:document.getElementById("date").value,
+ time:document.getElementById("time").value,
+ category:document.getElementById("category").value,
+ place:document.getElementById("place").value,
+ memo:document.getElementById("memo").value
+ });
+ save();
+ e.target.reset();
+ alert("予定を保存したよ！♡");
+});
+
+document.getElementById("filters").addEventListener("click",e=>{
+ if(e.target.tagName!=="BUTTON")return;
+ filter=e.target.dataset.filter;
+ document.querySelectorAll(".filters button").forEach(b=>{
+ b.classList.toggle("active",b===e.target);
+ });
+ render();
+});
+render();
+</script>
+</body>
+</html>
