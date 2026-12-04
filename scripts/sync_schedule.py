@@ -217,10 +217,17 @@ def main():
             current = (item.get(field) or "").strip()
             previous = (old.get(field) or "").strip()
             malformed_place = field == "place" and (
-                len(current) < 2 or re.search(r"20\\d{2}年|オフィシャルサイト|JavaScript|^】+$", current)
+                len(current) < 2 or re.search(r"20\d{2}年|オフィシャルサイト|JavaScript|^】+$", current)
             )
             if previous and (not current or malformed_place):
                 item[field] = previous
+
+    # Keep future official items already known locally if an announcement is temporarily absent from the archive.
+    scraped_keys = {(item.get("url"), item.get("date")) for item in events}
+    for old in existing:
+        old_key = (old.get("url"), old.get("date"))
+        if old.get("date", "") >= today and old_key not in scraped_keys:
+            events.append(old)
 
     # Separate schedule links can point to the same event/date.
     unique = {}
