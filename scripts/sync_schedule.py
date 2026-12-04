@@ -85,6 +85,9 @@ def main():
                     "url": url,
                 })
 
+        except requests.RequestException as exc:
+            print(f"取得失敗: {url}: {exc}")
+
     # Separate schedule links can point to the same event/date.
     unique = {}
     for item in events:
