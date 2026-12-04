@@ -248,14 +248,15 @@ eventForm.addEventListener("submit",e=>{
  place:document.getElementById("place").value,
  memo:document.getElementById("memo").value
  };
- if(editingEventId!==null){
+ const wasEditing=editingEventId!==null;
+ if(wasEditing){
   events=events.map(item=>item.id===editingEventId?{...item,...values}:item);
  }else{
   events.push({id:Date.now(),...values});
  }
  save();
  resetEventEditor();
- alert(editingEventId===null?"予定を保存したよ！♡":"予定を更新したよ！♡");
+ alert(wasEditing?"予定を更新したよ！♡":"予定を保存したよ！♡");
 });
 
 document.getElementById("eventSearch").addEventListener("input",e=>{searchText=e.target.value.trim();render();});
