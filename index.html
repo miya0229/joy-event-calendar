@@ -30,7 +30,7 @@ button:active{opacity:.7}
 .empty{text-align:center;color:#999;padding:25px 5px;font-size:14px}
 .dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.stat{background:white;border-radius:16px;padding:14px;box-shadow:0 3px 15px #2820440c}.stat small{display:block;color:#88799b;font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px;color:#7655a9}.next-event{grid-column:1/-1}.next-event strong{font-size:15px}.next-event span{display:block;color:#777;font-size:12px;margin-top:5px}
 .links a{display:block;color:#7655a9;padding:9px 0;text-decoration:none;border-bottom:1px solid #eee}
-.month-row{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid #eee;align-items:flex-start}.month-day{min-width:48px;text-align:center;color:#7655a9;font-weight:bold}.month-day small{display:block;font-size:10px;color:#999}.month-info strong{display:block;font-size:14px}.month-info small{color:#888}\nfooter{text-align:center;color:#aaa;font-size:11px;padding:20px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0 16px}.calendar-weekday{text-align:center;color:#91869f;font-size:11px;padding:5px 0}.calendar-day{min-height:54px;padding:6px 2px;background:#faf9fd;border:1px solid #eee9f5;border-radius:9px;color:#51465f;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}.calendar-day.today{border-color:#a98bd3}.calendar-day.has-events{background:#f0e9fa;color:#684a96;font-weight:bold}.calendar-day.selected{background:#8462bb;color:white}.calendar-day.empty-day{background:transparent;border-color:transparent}.calendar-count{font-size:10px;font-weight:normal}.month-row{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid #eee;align-items:flex-start}.month-day{min-width:48px;text-align:center;color:#7655a9;font-weight:bold}.month-day small{display:block;font-size:10px;color:#999}.month-info strong{display:block;font-size:14px}.month-info small{color:#888}\nfooter{text-align:center;color:#aaa;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
@@ -81,7 +81,7 @@ button:active{opacity:.7}
 <input id="eventSearch" type="search" placeholder="イベント名・会場・日付で検索" aria-label="イベントを検索"><div id="events"></div>
 </section>
 
-<section class="card"><h2>♡ 月別カレンダー</h2><label for="monthPicker">表示する月</label><input id="monthPicker" type="month"><div id="monthEvents"></div></section>\n<section class="card links">
+<section class="card"><h2>♡ 月別カレンダー</h2><label for="monthPicker">表示する月</label><input id="monthPicker" type="month"><div id="monthGrid" class="calendar-grid" aria-label="月間カレンダー"></div><div id="monthEvents"></div></section>\n<section class="card links">
 <h2>♡ OFFICIAL LINKS</h2>
 <a href="https://nearly-equal-joy.jp/" target="_blank">≒JOY 公式サイト ↗</a>
 <a href="https://x.com/Nearlyequal_joy" target="_blank">≒JOY 公式 X ↗</a>
@@ -95,7 +95,7 @@ const KEY="joyEvents";
 let events=JSON.parse(localStorage.getItem(KEY)||"[]");
 let officialEvents=[];
 let filter="すべて";
-let searchText="";
+let searchText="";\nlet selectedMonthDay="";
 
 function icsEscape(value){
  return String(value||"").replace(/\\\\/g,"\\\\\\\\").replace(/\\n/g,"\\\\n").replace(/,/g,"\\\\,").replace(/;/g,"\\\\;");
@@ -201,13 +201,45 @@ document.getElementById("filters").addEventListener("click",e=>{
 const monthPicker=document.getElementById("monthPicker");
 monthPicker.value=new Date().toLocaleDateString("sv-SE").slice(0,7);
 function renderMonth(){
+ const grid=document.getElementById("monthGrid");
  const area=document.getElementById("monthEvents");
- if(!area)return;
+ if(!area||!grid)return;
  const month=monthPicker.value;
- const all=[...officialEvents,...events].filter(e=>(e.date||"").slice(0,7)===month).sort((a,b)=>a.date.localeCompare(b.date));
+ grid.innerHTML="";
  area.innerHTML="";
- if(!all.length){area.innerHTML='<div class="empty">この月の予定はまだないよ ♡</div>';return;}
- all.forEach(e=>{
+ if(!month){return;}
+ const [year,monthNum]=month.split("-").map(Number);
+ const first=new Date(year,monthNum-1,1);
+ const daysInMonth=new Date(year,monthNum,0).getDate();
+ const today=new Date().toLocaleDateString("sv-SE");
+ const all=[...officialEvents,...events].filter(e=>(e.date||"").slice(0,7)===month).sort((a,b)=>a.date.localeCompare(b.date));
+ const byDay={};
+ all.forEach(e=>{(byDay[e.date] ||= []).push(e);});
+ ["日","月","火","水","木","金","土"].forEach(w=>{
+  const label=document.createElement("div");label.className="calendar-weekday";label.textContent=w;grid.appendChild(label);
+ });
+ for(let i=0;i<first.getDay();i++){
+  const blank=document.createElement("div");blank.className="calendar-day empty-day";grid.appendChild(blank);
+ }
+ for(let day=1;day<=daysInMonth;day++){
+  const date=year+"-"+String(monthNum).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  const dayEvents=byDay[date]||[];
+  const cell=document.createElement("button");cell.type="button";cell.className="calendar-day";
+  if(date===today)cell.classList.add("today");
+  if(dayEvents.length)cell.classList.add("has-events");
+  if(date===selectedMonthDay)cell.classList.add("selected");
+  const number=document.createElement("span");number.textContent=day;cell.appendChild(number);
+  if(dayEvents.length){const count=document.createElement("span");count.className="calendar-count";count.textContent=dayEvents.length+"件";cell.appendChild(count);}
+  cell.setAttribute("aria-label",date+" "+dayEvents.length+"件");
+  cell.addEventListener("click",()=>{selectedMonthDay=selectedMonthDay===date?"":date;renderMonth();});
+  grid.appendChild(cell);
+ }
+ const shown=selectedMonthDay&&selectedMonthDay.slice(0,7)===month?all.filter(e=>e.date===selectedMonthDay):all;
+ if(selectedMonthDay&&selectedMonthDay.slice(0,7)===month){
+  const reset=document.createElement("button");reset.className="calendar-add";reset.textContent="月の予定をすべて表示";reset.onclick=()=>{selectedMonthDay="";renderMonth();};area.appendChild(reset);
+ }
+ if(!shown.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=selectedMonthDay?"この日の予定はないよ ♡":"この月の予定はまだないよ ♡";area.appendChild(empty);return;}
+ shown.forEach(e=>{
   const row=document.createElement("div");row.className="month-row";
   const day=document.createElement("div");day.className="month-day";
   const d=new Date(e.date+"T00:00:00");
@@ -220,13 +252,3 @@ function renderMonth(){
   info.append(title,meta);row.append(day,info);area.appendChild(row);
  });
 }
-monthPicker.addEventListener("change",renderMonth);
-fetch("./official-events.json").then(r=>r.ok?r.json():[]).then(data=>{officialEvents=Array.isArray(data)?data:[];render();renderMonth();}).catch(()=>{});
-render();
-renderMonth();
-</script>
-<script>
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.log("PWA setup:",err)));}
-</script>
-</body>
-</html>
