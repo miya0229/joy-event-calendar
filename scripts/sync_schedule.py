@@ -105,9 +105,9 @@ def main():
     if not links:
         raise RuntimeError("公式スケジュール内の詳細リンクを取得できませんでした。既存データは変更しません。")
 
-    # Also scan recent official NEWS pages for additional event announcements.
+    # Scan a wider range of official NEWS archive pages for older announcements with future event dates.
     news_links = {}
-    for page_no in range(1, 6):
+    for page_no in range(1, 21):
         news_url = BASE + "/news/" if page_no == 1 else BASE + f"/news/{page_no}/"
         try:
             news_soup = get_soup(news_url)
