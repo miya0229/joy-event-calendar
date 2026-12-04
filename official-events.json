@@ -1,16 +1,5 @@
 [
   {
-    "id": "official-4195-2026-12-04",
-    "name": "「第10回 ももいろ歌合戦」※≒JOY",
-    "date": "2026-12-04",
-    "time": "",
-    "category": "ライブ・コンサート",
-    "place": "",
-    "memo": "公式サイトから自動取得",
-    "source": "official",
-    "url": "https://nearly-equal-joy.jp/schedule/detail/4195"
-  },
-  {
     "id": "official-4048-2026-12-12",
     "name": "≒JOY 6thシングル発売記念 ツーショット撮影会",
     "date": "2026-12-12",
@@ -25,28 +14,6 @@
     "id": "official-3978-2026-12-13",
     "name": "≒JOY 6thシングル発売記念 オンライン個別お話し会",
     "date": "2026-12-13",
-    "time": "",
-    "category": "オンラインお話し会",
-    "place": "",
-    "memo": "公式サイトから自動取得",
-    "source": "official",
-    "url": "https://nearly-equal-joy.jp/schedule/detail/3978"
-  },
-  {
-    "id": "official-3979-2026-12-13",
-    "name": "≒JOY 6thシングル発売記念 オンライン個別お話し会",
-    "date": "2026-12-13",
-    "time": "",
-    "category": "オンラインお話し会",
-    "place": "",
-    "memo": "公式サイトから自動取得",
-    "source": "official",
-    "url": "https://nearly-equal-joy.jp/schedule/detail/3979"
-  },
-  {
-    "id": "official-3978-2026-12-20",
-    "name": "≒JOY 6thシングル発売記念 オンライン個別お話し会",
-    "date": "2026-12-20",
     "time": "",
     "category": "オンラインお話し会",
     "place": "",
@@ -77,17 +44,6 @@
     "url": "https://nearly-equal-joy.jp/schedule/detail/3823"
   },
   {
-    "id": "official-4080-2026-12-26",
-    "name": "「COUNTDOWN JAPAN 26/27」※≒JOY",
-    "date": "2026-12-26",
-    "time": "",
-    "category": "ライブ・コンサート",
-    "place": "",
-    "memo": "公式サイトから自動取得",
-    "source": "official",
-    "url": "https://nearly-equal-joy.jp/schedule/detail/4080"
-  },
-  {
     "id": "official-4080-2026-12-30",
     "name": "「COUNTDOWN JAPAN 26/27」※≒JOY",
     "date": "2026-12-30",
@@ -104,64 +60,9 @@
     "date": "2026-12-31",
     "time": "",
     "category": "ライブ・コンサート",
-    "place": "",
+    "place": "東京都・有明アリーナ 開場11:30 / 開演13:00予定 ▼会場チケット受付 プレオーダー受付(イープラス・抽選) 受付期間：2026年12月4日（金）15:00 ～ 12月8日（火）23:59まで https://eplus.jp/momoiroutagassen_10/ ▼\"ももいろ歌合戦\"特設サイト https://www.momoclo.net/momoiroutagassen_10 ▼当日の模様は「ABEMA」でも全編無料生放送されます",
     "memo": "公式サイトから自動取得",
     "source": "official",
     "url": "https://nearly-equal-joy.jp/schedule/detail/4195"
-  },
-  {
-    "id": "official-3978-2027-01-24",
-    "name": "≒JOY 6thシングル発売記念 オンライン個別お話し会",
-    "date": "2027-01-24",
-    "time": "",
-    "category": "オンラインお話し会",
-    "place": "",
-    "memo": "公式サイトから自動取得",
-    "source": "official",
-    "url": "https://nearly-equal-joy.jp/schedule/detail/3978"
-  },
-  {
-    "id": "official-3979-2027-01-24",
-    "name": "≒JOY 6thシングル発売記念 オンライン個別お話し会",
-    "date": "2027-01-24",
-    "time": "",
-    "category": "オンラインお話し会",
-    "place": "",
-    "memo": "公式サイトから自動取得",
-    "source": "official",
-    "url": "https://nearly-equal-joy.jp/schedule/detail/3979"
-  },
-  {
-    "id": "official-4048-2027-02-14",
-    "name": "≒JOY 6thシングル発売記念 ツーショット撮影会",
-    "date": "2027-02-14",
-    "time": "",
-    "category": "特典会",
-    "place": "",
-    "memo": "公式サイトから自動取得",
-    "source": "official",
-    "url": "https://nearly-equal-joy.jp/schedule/detail/4048"
-  },
-  {
-    "id": "official-3978-2027-02-20",
-    "name": "≒JOY 6thシングル発売記念 オンライン個別お話し会",
-    "date": "2027-02-20",
-    "time": "",
-    "category": "オンラインお話し会",
-    "place": "",
-    "memo": "公式サイトから自動取得",
-    "source": "official",
-    "url": "https://nearly-equal-joy.jp/schedule/detail/3978"
-  },
-  {
-    "id": "official-3979-2027-02-20",
-    "name": "≒JOY 6thシングル発売記念 オンライン個別お話し会",
-    "date": "2027-02-20",
-    "time": "",
-    "category": "オンラインお話し会",
-    "place": "",
-    "memo": "公式サイトから自動取得",
-    "source": "official",
-    "url": "https://nearly-equal-joy.jp/schedule/detail/3979"
   }
 ]
