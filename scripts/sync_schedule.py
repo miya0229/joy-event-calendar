@@ -68,7 +68,7 @@ def main():
             event_dates = dates_from(body)
             if not event_dates:
                 event_dates = dates_from(calendar_title)
-            place_match = re.search(r"(?:会場|開催場所)\\s*[：:]\\s*([^。]+)", body)
+            place_match = re.search(r"(?:会場|開催場所)\s*[：:]\s*([^。]+)", body)
             place = place_match.group(1).strip() if place_match else ""
             for event_date in event_dates:
                 if event_date < today:
