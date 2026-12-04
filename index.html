@@ -3,7 +3,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#d9c8ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="./manifest.json">
 <title>≒JOY EVENT CALENDAR</title>
 <style>
 *{box-sizing:border-box}
@@ -197,6 +197,9 @@ document.getElementById("filters").addEventListener("click",e=>{
 });
 fetch("./official-events.json").then(r=>r.ok?r.json():[]).then(data=>{officialEvents=Array.isArray(data)?data:[];render();}).catch(()=>{});
 render();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.log("PWA setup:",err)));}
 </script>
 </body>
 </html>
