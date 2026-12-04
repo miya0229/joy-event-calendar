@@ -78,7 +78,7 @@ button:active{opacity:.7}
 <button data-filter="オンラインお話し会">オンライン</button>
 <button data-filter="特典会">特典会</button>
 </div>
-<div id="events"></div>
+<input id="eventSearch" type="search" placeholder="イベント名・会場・日付で検索" aria-label="イベントを検索"><div id="events"></div>
 </section>
 
 <section class="card"><h2>♡ 月別カレンダー</h2><label for="monthPicker">表示する月</label><input id="monthPicker" type="month"><div id="monthEvents"></div></section>\n<section class="card links">
@@ -95,6 +95,7 @@ const KEY="joyEvents";
 let events=JSON.parse(localStorage.getItem(KEY)||"[]");
 let officialEvents=[];
 let filter="すべて";
+let searchText="";
 
 function icsEscape(value){
  return String(value||"").replace(/\\\\/g,"\\\\\\\\").replace(/\\n/g,"\\\\n").replace(/,/g,"\\\\,").replace(/;/g,"\\\\;");
@@ -136,12 +137,12 @@ function render(){
  const area=document.getElementById("events");
  const today=new Date().toLocaleDateString("sv-SE");
  const all=[...officialEvents,...events];
- const list=all.filter(e=>filter==="すべて"||e.category===filter)
+ const list=all.filter(e=>(filter==="すべて"||e.category===filter) && [e.name,e.date,e.time,e.category,e.place,e.memo,e.deadline].join(" ").toLowerCase().includes(searchText.toLowerCase()))
  .sort((a,b)=>{const ap=a.date>=today?0:1;const bp=b.date>=today?0:1;return ap-bp||a.date.localeCompare(b.date);});
  updateDashboard(today);
  area.innerHTML="";
  if(!list.length){
- area.innerHTML='<div class="empty">まだ予定がありません♡<br>最初の予定を追加してみよう！</div>';
+ area.innerHTML=searchText?'<div class="empty">検索に一致する予定がありません</div>':'<div class="empty">まだ予定がありません♡<br>最初の予定を追加してみよう！</div>';
  return;
  }
  list.forEach(e=>{
@@ -188,6 +189,7 @@ document.getElementById("eventForm").addEventListener("submit",e=>{
  alert("予定を保存したよ！♡");
 });
 
+document.getElementById("eventSearch").addEventListener("input",e=>{searchText=e.target.value.trim();render();});
 document.getElementById("filters").addEventListener("click",e=>{
  if(e.target.tagName!=="BUTTON")return;
  filter=e.target.dataset.filter;
