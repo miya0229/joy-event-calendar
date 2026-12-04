@@ -16,16 +16,26 @@ def get_soup(url):
     return BeautifulSoup(response.text, "html.parser")
 
 def dates_from(text):
-    # Prefer the event date shown in the detail-page heading, not application dates.
+    # Prefer date heading format where available; fallback to explicit Japanese dates.
     header_dates = set()
     for m, d, y in re.findall(r"(\d{1,2})\.(\d{1,2})\s+[A-Z]{3}\.\s*(20\d{2})", text):
         header_dates.add(f"{int(y):04d}-{int(m):02d}-{int(d):02d}")
     if header_dates:
         return sorted(header_dates)
-
     found = set()
     for y, m, d in re.findall(r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日", text):
         found.add(f"{int(y):04d}-{int(m):02d}-{int(d):02d}")
+    return sorted(found)
+
+def event_dates_from_news(body):
+    # Only collect dates near labels that identify actual event dates.
+    found = set()
+    lines = [line.strip() for line in body.splitlines() if line.strip()]
+    for i, line in enumerate(lines):
+        if re.search(r"開催日|開催日時|開催日程|日程|日時", line):
+            window = " ".join(lines[i:i+5])
+            for y, m, d in re.findall(r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日", window):
+                found.add(f"{int(y):04d}-{int(m):02d}-{int(d):02d}")
     return sorted(found)
 
 def category_for(title, body):
@@ -53,6 +63,21 @@ def main():
 
     if not links:
         raise RuntimeError("公式スケジュール内の詳細リンクを取得できませんでした。既存データは変更しません。")
+
+    # Also scan recent official NEWS pages for additional event announcements.
+    news_links = {}
+    for page_no in range(1, 6):
+        news_url = BASE + "/news/" if page_no == 1 else BASE + f"/news/{page_no}/"
+        try:
+            news_soup = get_soup(news_url)
+        except requests.RequestException as exc:
+            print(f"NEWS一覧取得失敗: {news_url}: {exc}")
+            continue
+        for a in news_soup.select('a[href*="/news/detail/"]'):
+            href = urljoin(BASE, a.get("href", ""))
+            label = " ".join(a.get_text(" ", strip=True).split())
+            if href and label:
+                news_links[href] = label
 
     today = date.today().isoformat()
     events = []
@@ -87,6 +112,32 @@ def main():
 
         except requests.RequestException as exc:
             print(f"取得失敗: {url}: {exc}")
+
+    for url, news_label in news_links.items():
+        try:
+            detail = get_soup(url)
+            body = "\\n".join(line.strip() for line in detail.stripped_strings)
+            title = detail.title.get_text(" ", strip=True) if detail.title else news_label
+            title = re.sub(r"\\s*[｜|].*$", "", title).strip()
+            category = category_for(news_label + " " + title, body)
+            if not category:
+                continue
+            for event_date in event_dates_from_news(body):
+                if event_date < today:
+                    continue
+                events.append({
+                    "id": "news-" + re.sub(r"[^0-9]", "", url) + "-" + event_date,
+                    "name": title,
+                    "date": event_date,
+                    "time": "",
+                    "category": category,
+                    "place": "",
+                    "memo": "公式NEWSから自動取得。詳細は公式ページで確認",
+                    "source": "official",
+                    "url": url,
+                })
+        except requests.RequestException as exc:
+            print(f"NEWS詳細取得失敗: {url}: {exc}")
 
     # Separate schedule links can point to the same event/date.
     unique = {}
