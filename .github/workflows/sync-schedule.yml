@@ -1,6 +1,11 @@
 name: Sync official ≒JOY schedule
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/sync-schedule.yml"
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
