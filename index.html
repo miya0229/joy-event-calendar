@@ -28,7 +28,7 @@ button:active{opacity:.7}
 .delete{background:#eee;color:#777;padding:7px 10px;margin-top:9px}
 .calendar-add{background:#e9e1f5;color:#684a96;padding:7px 10px;margin:9px 6px 0 0}
 .empty{text-align:center;color:#999;padding:25px 5px;font-size:14px}
-.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.stat{background:white;border-radius:16px;padding:14px;box-shadow:0 3px 15px #2820440c}.stat small{display:block;color:#88799b;font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px;color:#7655a9}.next-event{grid-column:1/-1}.next-event strong{font-size:15px}.next-event span{display:block;color:#777;font-size:12px;margin-top:5px}
+.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.stat{background:white;border-radius:16px;padding:14px;box-shadow:0 3px 15px #2820440c}.stat small{display:block;color:#88799b;font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px;color:#7655a9}.next-event{grid-column:1/-1}.next-event strong{font-size:15px}.next-event span{display:block;color:#777;font-size:12px;margin-top:5px}.next-event .countdown{display:inline-block;margin-top:9px;padding:6px 10px;border-radius:9px;background:#f0e9fa;color:#7655a9;font-size:13px;font-weight:bold}
 .links a{display:block;color:#7655a9;padding:9px 0;text-decoration:none;border-bottom:1px solid #eee}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0 16px}.calendar-weekday{text-align:center;color:#91869f;font-size:11px;padding:5px 0}.calendar-day{min-height:54px;padding:6px 2px;background:#faf9fd;border:1px solid #eee9f5;border-radius:9px;color:#51465f;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}.calendar-day.today{border-color:#a98bd3}.calendar-day.has-events{background:#f0e9fa;color:#684a96;font-weight:bold}.calendar-day.selected{background:#8462bb;color:white}.calendar-day.empty-day{background:transparent;border-color:transparent}.calendar-count{font-size:10px;font-weight:normal}.month-row{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid #eee;align-items:flex-start}.month-day{min-width:48px;text-align:center;color:#7655a9;font-weight:bold}.month-day small{display:block;font-size:10px;color:#999}.month-info strong{display:block;font-size:14px}.month-info small{color:#888}.deadline-note{display:inline-block;margin-top:7px;padding:5px 8px;border-radius:8px;background:#fff0f0;color:#c05265;font-size:12px;font-weight:bold}.deadline-note.soon{background:#ffe2e5;color:#b4233a}.deadline-note.closed{background:#eee;color:#888}\nfooter{text-align:center;color:#aaa;font-size:11px;padding:20px}
 </style>
@@ -40,7 +40,7 @@ button:active{opacity:.7}
 <p>大好きな予定を、忘れないために。</p>
 </header>
 <main>
-<section class="dashboard" aria-label="予定サマリー"><div class="stat"><small>これからの予定</small><strong id="upcomingCount">0件</strong></div><div class="stat"><small>登録済み</small><strong id="totalCount">0件</strong></div><div class="stat next-event"><small>次のイベント</small><strong id="nextEvent">予定を登録してね ♡</strong><span id="nextEventDate"></span></div></section>
+<section class="dashboard" aria-label="予定サマリー"><div class="stat"><small>これからの予定</small><strong id="upcomingCount">0件</strong></div><div class="stat"><small>登録済み</small><strong id="totalCount">0件</strong></div><div class="stat next-event"><small>次のイベント</small><strong id="nextEvent">予定を登録してね ♡</strong><span id="nextEventDate"></span><span class="countdown" id="nextEventCountdown"></span></div></section>
 <section class="card">
 <h2>♡ イベントを追加</h2>
 <form id="eventForm">
@@ -124,13 +124,20 @@ function save(){
  render();
 }
 
-function updateDashboard(today){
+function updateDashboard(today){\n const now=new Date();
  const all=[...officialEvents,...events];
  const upcoming=all.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
  document.getElementById("upcomingCount").textContent=upcoming.length+"件";
  document.getElementById("totalCount").textContent=all.length+"件";
  document.getElementById("nextEvent").textContent=upcoming.length?upcoming[0].name:"予定を登録してね ♡";
  document.getElementById("nextEventDate").textContent=upcoming.length?upcoming[0].date+" ／ "+upcoming[0].category:"イベントを追加すると、ここに表示されるよ";
+ const countdown=document.getElementById("nextEventCountdown");
+ if(upcoming.length){
+  const target=new Date(upcoming[0].date+"T00:00:00");
+  const base=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const days=Math.ceil((target-base)/86400000);
+  countdown.textContent=days===0?"今日はイベント当日！ ♡":"開催まであと"+days+"日";
+ }else{countdown.textContent="";}
 }
 
 function deadlineStatus(value){
