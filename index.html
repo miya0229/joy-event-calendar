@@ -22,7 +22,7 @@ button:active{opacity:.7}
 .filters button{background:#eeeaf5;color:#655778;padding:9px 12px}
 .filters button.active{background:#8462bb;color:white}
 .event{border-left:4px solid #b99ae5;padding:12px;margin:10px 0;background:#faf9fd;border-radius:0 12px 12px 0}
-.event .date{font-size:13px;color:#8065a4;font-weight:bold}
+.event .date{font-size:13px;color:#8065a4;font-weight:bold}.event.past-event{opacity:.58;background:#f1f0f4;border-left-color:#c9c5cf!important}.event.past-event .date{color:#999}.event.past-event strong{color:#777}
 .event strong{display:block;margin:5px 0}
 .event small{color:#777}
 .delete{background:#eee;color:#777;padding:7px 10px;margin-top:9px}
@@ -169,7 +169,8 @@ function render(){
  list.forEach(e=>{
  const div=document.createElement("div");
  div.className="event";
- if(e.source==="official") div.style.borderLeftColor="#8fc6a4";
+ if(e.date<today) div.classList.add("past-event");
+ if(e.source==="official"&&e.date>=today) div.style.borderLeftColor="#8fc6a4";
  const date=document.createElement("div");
  date.className="date";
  date.textContent=e.date+(e.time?" "+e.time:"");
