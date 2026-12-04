@@ -184,6 +184,21 @@ function render(){
  }else{
   del.className="delete";del.textContent="削除";
   del.onclick=()=>{if(confirm("この予定を削除する？")){events=events.filter(x=>x.id!==e.id);save();}};
+  const edit=document.createElement("button");
+  edit.className="calendar-add";edit.textContent="編集";
+  edit.onclick=()=>{
+   editingEventId=e.id;
+   document.getElementById("name").value=e.name||"";
+   document.getElementById("date").value=e.date||"";
+   document.getElementById("time").value=e.time||"";
+   document.getElementById("category").value=e.category||"その他";
+   document.getElementById("place").value=e.place||"";
+   document.getElementById("memo").value=e.memo||"";
+   submitEventButton.textContent="変更を保存する";
+   cancelEditButton.hidden=false;
+   document.getElementById("eventForm").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  div.appendChild(edit);
  }
  const cal=document.createElement("button");
  cal.className="calendar-add";cal.textContent="カレンダーに追加";
@@ -207,20 +222,40 @@ function render(){
  });
 }
 
-document.getElementById("eventForm").addEventListener("submit",e=>{
+let editingEventId=null;
+const eventForm=document.getElementById("eventForm");
+const submitEventButton=eventForm.querySelector('button[type="submit"]');
+const cancelEditButton=document.createElement("button");
+cancelEditButton.type="button";
+cancelEditButton.className="delete";
+cancelEditButton.textContent="編集をキャンセル";
+cancelEditButton.hidden=true;
+submitEventButton.insertAdjacentElement("afterend",cancelEditButton);
+function resetEventEditor(){
+ editingEventId=null;
+ eventForm.reset();
+ submitEventButton.textContent="＋ 予定を保存する";
+ cancelEditButton.hidden=true;
+}
+cancelEditButton.addEventListener("click",resetEventEditor);
+eventForm.addEventListener("submit",e=>{
  e.preventDefault();
- events.push({
- id:Date.now(),
+ const values={
  name:document.getElementById("name").value,
  date:document.getElementById("date").value,
  time:document.getElementById("time").value,
  category:document.getElementById("category").value,
  place:document.getElementById("place").value,
  memo:document.getElementById("memo").value
- });
+ };
+ if(editingEventId!==null){
+  events=events.map(item=>item.id===editingEventId?{...item,...values}:item);
+ }else{
+  events.push({id:Date.now(),...values});
+ }
  save();
- e.target.reset();
- alert("予定を保存したよ！♡");
+ resetEventEditor();
+ alert(editingEventId===null?"予定を保存したよ！♡":"予定を更新したよ！♡");
 });
 
 document.getElementById("eventSearch").addEventListener("input",e=>{searchText=e.target.value.trim();render();});
