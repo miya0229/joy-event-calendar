@@ -203,10 +203,35 @@ def main():
         except requests.RequestException as exc:
             print(f"NEWS詳細取得失敗: {url}: {exc}")
 
+    # Preserve verified details when the current scrape returns empty or malformed fields.
+    existing = []
+    try:
+        with open("official-events.json", encoding="utf-8") as file:
+            existing = json.load(file)
+    except (OSError, json.JSONDecodeError):
+        existing = []
+    old_by_key = {(item.get("url"), item.get("date")): item for item in existing}
+    for item in events:
+        old = old_by_key.get((item.get("url"), item.get("date")), {})
+        for field in ("time", "place", "deadline"):
+            current = (item.get(field) or "").strip()
+            previous = (old.get(field) or "").strip()
+            malformed_place = field == "place" and (
+                len(current) < 2 or re.search(r"20\\d{2}年|オフィシャルサイト|JavaScript|^】+$", current)
+            )
+            if previous and (not current or malformed_place):
+                item[field] = previous
+
     # Separate schedule links can point to the same event/date.
     unique = {}
     for item in events:
-        unique.setdefault((item["date"], item["name"]), item)
+        key = (item["date"], item["name"])
+        if key not in unique:
+            unique[key] = item
+        else:
+            for field in ("time", "place", "deadline"):
+                if not unique[key].get(field) and item.get(field):
+                    unique[key][field] = item[field]
     result = sorted(unique.values(), key=lambda item: (item["date"], item["name"]))
     if not result:
         raise RuntimeError("日付付きの対象イベントを抽出できませんでした。安全のため空データで上書きしません。")
