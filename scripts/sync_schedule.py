@@ -40,14 +40,19 @@ def event_dates_from_news(body):
 
 def deadline_from(text):
     # Capture the closing date of an explicitly labelled application period.
-    patterns = [
-        r"(?:受付期間|申込期間|応募期間)[^\n]{0,100}?[～〜~から][^\n]{0,50}?(20\d{2}年\s*\d{1,2}月\s*\d{1,2}日(?:[^\n。]{0,12})?)",
+    range_match = re.search(
+        r"(?:受付期間|申込期間|応募期間)[^\n]{0,100}?(20\d{2})年\s*\d{1,2}月\s*\d{1,2}日[^\n]{0,50}?[～〜~から][^\n]{0,30}?(?:(20\d{2})年\s*)?(\d{1,2}月\s*\d{1,2}日(?:[^\n。]{0,12})?)",
+        text,
+    )
+    if range_match:
+        year = range_match.group(2) or range_match.group(1)
+        return year + "年" + " ".join(range_match.group(3).split()).strip()
+    direct_match = re.search(
         r"(?:受付締切|申込締切|応募締切|締切)[：:： ]{0,3}(20\d{2}年\s*\d{1,2}月\s*\d{1,2}日(?:[^\n。]{0,12})?)",
-    ]
-    for pattern in patterns:
-        match = re.search(pattern, text)
-        if match:
-            return " ".join(match.group(1).split()).strip()
+        text,
+    )
+    if direct_match:
+        return " ".join(direct_match.group(1).split()).strip()
     return ""
 
 def clean_place(text):
