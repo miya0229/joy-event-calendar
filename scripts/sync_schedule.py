@@ -56,14 +56,25 @@ def deadline_from(text):
     return ""
 
 def clean_place(text):
-    match = re.search(r"(?:会場|開催場所)\s*[：:]\s*(.*)", text)
-    if not match:
-        return ""
-    value = match.group(1)
-    value = re.split(r"開場|開演|チケット|受付|販売|配信|出演|日時|備考|詳細|▼", value)[0]
-    value = re.split(r"[。\n]", value)[0]
-    value = " ".join(value.split()).strip()
-    return value[:80]
+    lines = [re.sub(r"\\s+", " ", line).strip() for line in text.splitlines() if line.strip()]
+    labels = r"(?:会場|開催場所|会場名)"
+    for i, line in enumerate(lines):
+        if re.search(labels, line):
+            # Venue may be on the same line or the following few lines after a date label.
+            candidates = [line] + lines[i + 1:i + 4]
+            for candidate in candidates:
+                value = re.sub(r"^.*?" + labels + r"\\s*[】】]?[：:]?\\s*", "", candidate)
+                value = re.split(r"開場|開演|開始|受付|販売|配信|出演|日時|備考|詳細|▼", value)[0]
+                value = re.sub(r"^20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日[：:]?\\s*", "", value)
+                value = re.sub(r"^[：:：・ ]+", "", value).strip(" 　：:・")
+                if value and not re.search(r"^(20\\d{2}年|日程|時間|全日程)", value):
+                    return value[:80]
+    # Some official announcements use a date followed by a colon and venue without a separate label.
+    for line in lines:
+        match = re.search(r"20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日[（(][^）)]*[）)]\\s*[：:]\\s*(.+)", line)
+        if match and re.search(r"(?:ホール|アリーナ|メッセ|会館|展示場|パシフィコ|TOYOTA ARENA)", match.group(1), re.I):
+            return match.group(1).strip()[:80]
+    return ""
 
 def place_from_title(title):
     # Some schedule cards include the venue in their title.
@@ -71,12 +82,17 @@ def place_from_title(title):
     return (match.group(1) + "・" + match.group(2)).strip()[:80] if match else ""
 
 def clean_time(text):
-    # Prefer the actual start time; do not mistake doors-open time for event start.
-    match = re.search(r"(?:開演|開始|スタート)\s*[：:]?\s*(\d{1,2}:\d{2})", text)
-    if match:
-        hour, minute = map(int, match.group(1).split(":"))
-        if 0 <= hour <= 23 and 0 <= minute <= 59:
-            return f"{hour:02d}:{minute:02d}"
+    # Capture start time labels used across official event announcements.
+    patterns = [
+        r"(?:開始時間|開始時刻|開始|開演|スタート)\\s*[：:/]?\\s*(\\d{1,2})[：:](\\d{2})",
+        r"(?:開始時間|開始時刻|開始|開演|スタート)[^0-9]{0,12}(\\d{1,2})[：:](\\d{2})",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if match:
+            hour, minute = map(int, match.groups())
+            if 0 <= hour <= 23 and 0 <= minute <= 59:
+                return f"{hour:02d}:{minute:02d}"
     return ""
 
 def category_for(title, body):
