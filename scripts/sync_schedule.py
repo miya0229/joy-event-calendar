@@ -59,10 +59,9 @@ def clean_place(text):
     lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines() if line.strip()]
     for i, line in enumerate(lines):
         if re.search(r"(?:会場|開催場所|会場名)", line):
-            # Only take text after the venue label, never the page title before it.
             value = re.split(r"(?:会場|開催場所|会場名)\s*[：:]?\s*", line, maxsplit=1)[-1]
+            value = re.sub(r"^20\d{2}年\s*\d{1,2}月\s*\d{1,2}日(?:[（(][^）)]*[）)])?\s*[：:]?\s*", "", value)
             value = re.split(r"開場|開演|開始|受付|販売|配信|出演|日時|備考|詳細|▼", value)[0]
-            value = re.sub(r"^20\d{2}年\s*\d{1,2}月\s*\d{1,2}日[：:]?\s*", "", value)
             value = value.strip(" 　：:・】〗[]【〖")
             if value and len(value) < 100 and not re.search(r"JavaScript|オフィシャルサイト|サービス", value):
                 return value
@@ -70,6 +69,13 @@ def clean_place(text):
                 candidate = candidate.strip(" 　：:・")
                 if re.search(r"(?:ホール|アリーナ|メッセ|会館|展示場|パシフィコ|TOYOTA ARENA)", candidate, re.I):
                     return candidate[:80]
+    for line in lines:
+        match = re.search(r"(?:会場|開催場所|会場名)[^：:]{0,20}[：:]\s*(.+)", line)
+        if match:
+            value = re.sub(r"^20\d{2}年\s*\d{1,2}月\s*\d{1,2}日(?:[（(][^）)]*[）)])?\s*", "", match.group(1))
+            value = value.strip(" 　：:・】〗[]【〖")
+            if re.search(r"(?:ホール|アリーナ|メッセ|会館|展示場|パシフィコ|TOYOTA ARENA)", value, re.I):
+                return value[:80]
     return ""
 
 def place_from_title(title):
@@ -78,10 +84,9 @@ def place_from_title(title):
     return (match.group(1) + "・" + match.group(2)).strip()[:80] if match else ""
 
 def clean_time(text):
-    # Capture start time labels used across official event announcements.
     patterns = [
-        r"(?:開始時間|開始時刻|開始|開演|スタート)\\s*[：:/]?\\s*(\\d{1,2})[：:](\\d{2})",
-        r"(?:開始時間|開始時刻|開始|開演|スタート)[^0-9]{0,12}(\\d{1,2})[：:](\\d{2})",
+        r"(?:開始時間|開始時刻|開始|開演|スタート)\s*[：:/]?\s*(\d{1,2})[：:](\d{2})",
+        r"(?:開始時間|開始時刻|開始|開演|スタート)[^0-9]{0,12}(\d{1,2})[：:](\d{2})",
     ]
     for pattern in patterns:
         match = re.search(pattern, text)
@@ -146,7 +151,7 @@ def main():
             event_dates = dates_from(body)
             if not event_dates:
                 event_dates = dates_from(calendar_title)
-            place = clean_place(body) or place_from_title(title)
+            place = clean_place(body) or place_from_title(title) or ("オンライン" if "オンライン" in category else "")
             event_time = clean_time(body)
             deadline = deadline_from(body)
             for event_date in event_dates:
