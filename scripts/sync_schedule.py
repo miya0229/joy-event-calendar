@@ -65,6 +65,15 @@ def clean_place(text):
     value = " ".join(value.split()).strip()
     return value[:80]
 
+def clean_time(text):
+    # Prefer the actual start time; do not mistake doors-open time for event start.
+    match = re.search(r"(?:開演|開始|スタート)\\s*[：:]?\\s*(\\d{1,2}:\\d{2})", text)
+    if match:
+        hour, minute = map(int, match.group(1).split(":"))
+        if 0 <= hour <= 23 and 0 <= minute <= 59:
+            return f"{hour:02d}:{minute:02d}"
+    return ""
+
 def category_for(title, body):
     text = title + " " + body
     if "オンライン" in text and "お話し会" in text:
@@ -121,6 +130,7 @@ def main():
             if not event_dates:
                 event_dates = dates_from(calendar_title)
             place = clean_place(body)
+            event_time = clean_time(body)
             deadline = deadline_from(body)
             for event_date in event_dates:
                 if event_date < today:
@@ -129,7 +139,7 @@ def main():
                     "id": "official-" + re.sub(r"[^0-9]", "", url) + "-" + event_date,
                     "name": title,
                     "date": event_date,
-                    "time": "",
+                    "time": event_time,
                     "category": category,
                     "place": place,
                     "deadline": deadline,
