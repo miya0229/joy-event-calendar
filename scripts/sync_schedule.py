@@ -56,24 +56,20 @@ def deadline_from(text):
     return ""
 
 def clean_place(text):
-    lines = [re.sub(r"\\s+", " ", line).strip() for line in text.splitlines() if line.strip()]
-    labels = r"(?:会場|開催場所|会場名)"
+    lines = [re.sub(r"\s+", " ", line).strip() for line in text.splitlines() if line.strip()]
     for i, line in enumerate(lines):
-        if re.search(labels, line):
-            # Venue may be on the same line or the following few lines after a date label.
-            candidates = [line] + lines[i + 1:i + 4]
-            for candidate in candidates:
-                value = re.sub(r"^.*?" + labels + r"\\s*[】】]?[：:]?\\s*", "", candidate)
-                value = re.split(r"開場|開演|開始|受付|販売|配信|出演|日時|備考|詳細|▼", value)[0]
-                value = re.sub(r"^20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日[：:]?\\s*", "", value)
-                value = re.sub(r"^[：:：・ ]+", "", value).strip(" 　：:・")
-                if value and not re.search(r"^(20\\d{2}年|日程|時間|全日程)", value):
-                    return value[:80]
-    # Some official announcements use a date followed by a colon and venue without a separate label.
-    for line in lines:
-        match = re.search(r"20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日[（(][^）)]*[）)]\\s*[：:]\\s*(.+)", line)
-        if match and re.search(r"(?:ホール|アリーナ|メッセ|会館|展示場|パシフィコ|TOYOTA ARENA)", match.group(1), re.I):
-            return match.group(1).strip()[:80]
+        if re.search(r"(?:会場|開催場所|会場名)", line):
+            # Only take text after the venue label, never the page title before it.
+            value = re.split(r"(?:会場|開催場所|会場名)\s*[：:]?\s*", line, maxsplit=1)[-1]
+            value = re.split(r"開場|開演|開始|受付|販売|配信|出演|日時|備考|詳細|▼", value)[0]
+            value = re.sub(r"^20\d{2}年\s*\d{1,2}月\s*\d{1,2}日[：:]?\s*", "", value)
+            value = value.strip(" 　：:・")
+            if value and len(value) < 100 and not re.search(r"JavaScript|オフィシャルサイト|サービス", value):
+                return value
+            for candidate in lines[i + 1:i + 4]:
+                candidate = candidate.strip(" 　：:・")
+                if re.search(r"(?:ホール|アリーナ|メッセ|会館|展示場|パシフィコ|TOYOTA ARENA)", candidate, re.I):
+                    return candidate[:80]
     return ""
 
 def place_from_title(title):
@@ -141,7 +137,7 @@ def main():
     for url, calendar_title in links.items():
         try:
             detail = get_soup(url)
-            body = " ".join(detail.get_text(" ", strip=True).split())
+            body = "\n".join(line.strip() for line in detail.stripped_strings)
             title = detail.title.get_text(" ", strip=True) if detail.title else calendar_title
             title = re.sub(r"\s*[｜|].*$", "", title).strip()
             category = category_for(calendar_title + " " + title, body)
