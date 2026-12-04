@@ -46,13 +46,13 @@ def deadline_from(text):
     )
     if range_match:
         year = range_match.group(2) or range_match.group(1)
-        return year + "年" + " ".join(range_match.group(3).split()).strip()
+        return year + "年" + re.sub(r"\\s*[a-zA-Z]+\\s*$", "", " ".join(range_match.group(3).split())).strip()
     direct_match = re.search(
         r"(?:受付締切|申込締切|応募締切|締切)[：:： ]{0,3}(20\d{2}年\s*\d{1,2}月\s*\d{1,2}日(?:[^\n。]{0,12})?)",
         text,
     )
     if direct_match:
-        return " ".join(direct_match.group(1).split()).strip()
+        return re.sub(r"\\s*[a-zA-Z]+\\s*$", "", " ".join(direct_match.group(1).split())).strip()
     return ""
 
 def clean_place(text):
