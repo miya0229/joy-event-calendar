@@ -30,7 +30,7 @@ button:active{opacity:.7}
 .empty{text-align:center;color:#999;padding:25px 5px;font-size:14px}
 .dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.stat{background:white;border-radius:16px;padding:14px;box-shadow:0 3px 15px #2820440c}.stat small{display:block;color:#88799b;font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px;color:#7655a9}.next-event{grid-column:1/-1}.next-event strong{font-size:15px}.next-event span{display:block;color:#777;font-size:12px;margin-top:5px}
 .links a{display:block;color:#7655a9;padding:9px 0;text-decoration:none;border-bottom:1px solid #eee}
-footer{text-align:center;color:#aaa;font-size:11px;padding:20px}
+.month-row{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid #eee;align-items:flex-start}.month-day{min-width:48px;text-align:center;color:#7655a9;font-weight:bold}.month-day small{display:block;font-size:10px;color:#999}.month-info strong{display:block;font-size:14px}.month-info small{color:#888}\nfooter{text-align:center;color:#aaa;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
@@ -81,7 +81,7 @@ footer{text-align:center;color:#aaa;font-size:11px;padding:20px}
 <div id="events"></div>
 </section>
 
-<section class="card links">
+<section class="card"><h2>♡ 月別カレンダー</h2><label for="monthPicker">表示する月</label><input id="monthPicker" type="month"><div id="monthEvents"></div></section>\n<section class="card links">
 <h2>♡ OFFICIAL LINKS</h2>
 <a href="https://nearly-equal-joy.jp/" target="_blank">≒JOY 公式サイト ↗</a>
 <a href="https://x.com/Nearlyequal_joy" target="_blank">≒JOY 公式 X ↗</a>
@@ -195,6 +195,9 @@ document.getElementById("filters").addEventListener("click",e=>{
  });
  render();
 });
+const monthPicker=document.getElementById("monthPicker");
+monthPicker.value=new Date().toLocaleDateString("sv-SE").slice(0,7);
+monthPicker.addEventListener("change",renderMonth);
 fetch("./official-events.json").then(r=>r.ok?r.json():[]).then(data=>{officialEvents=Array.isArray(data)?data:[];render();}).catch(()=>{});
 render();
 </script>
