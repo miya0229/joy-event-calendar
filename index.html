@@ -27,6 +27,7 @@ button:active{opacity:.7}
 .event small{color:#777}
 .delete{background:#eee;color:#777;padding:7px 10px;margin-top:9px}
 .empty{text-align:center;color:#999;padding:25px 5px;font-size:14px}
+.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.stat{background:white;border-radius:16px;padding:14px;box-shadow:0 3px 15px #2820440c}.stat small{display:block;color:#88799b;font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px;color:#7655a9}.next-event{grid-column:1/-1}.next-event strong{font-size:15px}.next-event span{display:block;color:#777;font-size:12px;margin-top:5px}
 .links a{display:block;color:#7655a9;padding:9px 0;text-decoration:none;border-bottom:1px solid #eee}
 footer{text-align:center;color:#aaa;font-size:11px;padding:20px}
 </style>
@@ -96,11 +97,11 @@ function save(){
  render();
 }
 
-function render(){
+function updateDashboard(today){\n const upcoming=events.filter(e=>e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));\n document.getElementById("upcomingCount").textContent=upcoming.length+"件";\n document.getElementById("totalCount").textContent=events.length+"件";\n document.getElementById("nextEvent").textContent=upcoming.length?upcoming[0].name:"予定を登録してね ♡";\n document.getElementById("nextEventDate").textContent=upcoming.length?upcoming[0].date+" ／ "+upcoming[0].category:"イベントを追加すると、ここに表示されるよ";\n}\n\nfunction render(){
  const area=document.getElementById("events");
  const today=new Date().toISOString().slice(0,10);
  const list=events.filter(e=>filter==="すべて"||e.category===filter)
- .sort((a,b)=>a.date.localeCompare(b.date));
+ .sort((a,b)=>{const ap=a.date>=today?0:1;const bp=b.date>=today?0:1;return ap-bp||a.date.localeCompare(b.date);});
  area.innerHTML="";
  if(!list.length){
  area.innerHTML='<div class="empty">まだ予定がありません♡<br>最初の予定を追加してみよう！</div>';
