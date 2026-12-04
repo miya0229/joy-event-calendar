@@ -65,9 +65,14 @@ def clean_place(text):
     value = " ".join(value.split()).strip()
     return value[:80]
 
+def place_from_title(title):
+    # Some schedule cards include the venue in their title.
+    match = re.search(r"(東京都|千葉県|神奈川県|埼玉県|大阪府|愛知県|福岡県|北海道)[・･、 ]+(.+?)(?:$|[｜|])", title)
+    return (match.group(1) + "・" + match.group(2)).strip()[:80] if match else ""
+
 def clean_time(text):
     # Prefer the actual start time; do not mistake doors-open time for event start.
-    match = re.search(r"(?:開演|開始|スタート)\\s*[：:]?\\s*(\\d{1,2}:\\d{2})", text)
+    match = re.search(r"(?:開演|開始|スタート)\s*[：:]?\s*(\d{1,2}:\d{2})", text)
     if match:
         hour, minute = map(int, match.group(1).split(":"))
         if 0 <= hour <= 23 and 0 <= minute <= 59:
@@ -129,7 +134,7 @@ def main():
             event_dates = dates_from(body)
             if not event_dates:
                 event_dates = dates_from(calendar_title)
-            place = clean_place(body)
+            place = clean_place(body) or place_from_title(title)
             event_time = clean_time(body)
             deadline = deadline_from(body)
             for event_date in event_dates:
@@ -161,7 +166,8 @@ def main():
             if not category:
                 continue
             deadline = deadline_from(body)
-            place = clean_place(body)
+            place = clean_place(body) or place_from_title(title)
+            event_time = clean_time(body)
             for event_date in event_dates_from_news(body):
                 if event_date < today:
                     continue
@@ -169,7 +175,7 @@ def main():
                     "id": "news-" + re.sub(r"[^0-9]", "", url) + "-" + event_date,
                     "name": title,
                     "date": event_date,
-                    "time": "",
+                    "time": event_time,
                     "category": category,
                     "place": place,
                     "deadline": deadline,
