@@ -38,6 +38,28 @@ def event_dates_from_news(body):
                 found.add(f"{int(y):04d}-{int(m):02d}-{int(d):02d}")
     return sorted(found)
 
+def deadline_from(text):
+    # Capture the closing date of an explicitly labelled application period.
+    patterns = [
+        r"(?:受付期間|申込期間|応募期間)[^\\n]{0,100}?[～〜~から][^\\n]{0,50}?(20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日(?:[^\\n。]{0,12})?)",
+        r"(?:受付締切|申込締切|応募締切|締切)[：:： ]{0,3}(20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日(?:[^\\n。]{0,12})?)",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text)
+        if match:
+            return " ".join(match.group(1).split()).strip()
+    return ""
+
+def clean_place(text):
+    match = re.search(r"(?:会場|開催場所)\\s*[：:]\\s*(.*)", text)
+    if not match:
+        return ""
+    value = match.group(1)
+    value = re.split(r"開場|開演|チケット|受付|販売|配信|出演|日時|備考|詳細|▼", value)[0]
+    value = re.split(r"[。\\n]", value)[0]
+    value = " ".join(value.split()).strip()
+    return value[:80]
+
 def category_for(title, body):
     text = title + " " + body
     if "オンライン" in text and "お話し会" in text:
@@ -105,6 +127,7 @@ def main():
                     "time": "",
                     "category": category,
                     "place": place,
+                    "deadline": deadline,
                     "memo": "公式サイトから自動取得",
                     "source": "official",
                     "url": url,
@@ -122,6 +145,8 @@ def main():
             category = category_for(news_label + " " + title, body)
             if not category:
                 continue
+            deadline = deadline_from(body)
+            place = clean_place(body)
             for event_date in event_dates_from_news(body):
                 if event_date < today:
                     continue
@@ -131,7 +156,8 @@ def main():
                     "date": event_date,
                     "time": "",
                     "category": category,
-                    "place": "",
+                    "place": place,
+                    "deadline": deadline,
                     "memo": "公式NEWSから自動取得。詳細は公式ページで確認",
                     "source": "official",
                     "url": url,
