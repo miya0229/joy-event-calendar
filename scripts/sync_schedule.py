@@ -63,7 +63,7 @@ def clean_place(text):
             value = re.split(r"(?:会場|開催場所|会場名)\s*[：:]?\s*", line, maxsplit=1)[-1]
             value = re.split(r"開場|開演|開始|受付|販売|配信|出演|日時|備考|詳細|▼", value)[0]
             value = re.sub(r"^20\d{2}年\s*\d{1,2}月\s*\d{1,2}日[：:]?\s*", "", value)
-            value = value.strip(" 　：:・")
+            value = value.strip(" 　：:・】〗[]【〖")
             if value and len(value) < 100 and not re.search(r"JavaScript|オフィシャルサイト|サービス", value):
                 return value
             for candidate in lines[i + 1:i + 4]:
