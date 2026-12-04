@@ -84,12 +84,15 @@ def place_from_title(title):
     return (match.group(1) + "・" + match.group(2)).strip()[:80] if match else ""
 
 def clean_time(text):
-    patterns = [
-        r"(?:開始時間|開始時刻|開始|開演|スタート)\s*[：:/]?\s*(\d{1,2})[：:](\d{2})",
-        r"(?:開始時間|開始時刻|開始|開演|スタート)[^0-9]{0,12}(\d{1,2})[：:](\d{2})",
-    ]
-    for pattern in patterns:
-        match = re.search(pattern, text)
+    # Prefer the actual start time, not reception/check-in opening time.
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    for line in lines:
+        if "受付開始" in line or "受付時間" in line:
+            continue
+        match = re.search(
+            r"(?:開始時間|開始時刻|開始|開演|スタート)\s*[：:/]?\s*(\d{1,2})[：:](\d{2})",
+            line,
+        )
         if match:
             hour, minute = map(int, match.groups())
             if 0 <= hour <= 23 and 0 <= minute <= 59:
