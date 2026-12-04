@@ -26,6 +26,7 @@ button:active{opacity:.7}
 .event strong{display:block;margin:5px 0}
 .event small{color:#777}
 .delete{background:#eee;color:#777;padding:7px 10px;margin-top:9px}
+.calendar-add{background:#e9e1f5;color:#684a96;padding:7px 10px;margin:9px 6px 0 0}
 .empty{text-align:center;color:#999;padding:25px 5px;font-size:14px}
 .dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.stat{background:white;border-radius:16px;padding:14px;box-shadow:0 3px 15px #2820440c}.stat small{display:block;color:#88799b;font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px;color:#7655a9}.next-event{grid-column:1/-1}.next-event strong{font-size:15px}.next-event span{display:block;color:#777;font-size:12px;margin-top:5px}
 .links a{display:block;color:#7655a9;padding:9px 0;text-decoration:none;border-bottom:1px solid #eee}
@@ -95,6 +96,28 @@ let events=JSON.parse(localStorage.getItem(KEY)||"[]");
 let officialEvents=[];
 let filter="すべて";
 
+function icsEscape(value){
+ return String(value||"").replace(/\\\\/g,"\\\\\\\\").replace(/\\n/g,"\\\\n").replace(/,/g,"\\\\,").replace(/;/g,"\\\\;");
+}
+function addToCalendar(event){
+ const date=String(event.date||"").replace(/-/g,"");
+ if(date.length!==8){alert("開催日を確認してね");return;}
+ const time=event.time||"09:00";
+ const parts=time.split(":");
+ const start=new Date(Number(event.date.slice(0,4)),Number(event.date.slice(5,7))-1,Number(event.date.slice(8,10)),Number(parts[0]||9),Number(parts[1]||0));
+ const end=new Date(start.getTime()+60*60*1000);
+ const fmt=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+"00";
+ const stamp=fmt(new Date());
+ const uid=(event.id||Date.now())+"@joy-event-calendar";
+ const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JOY EVENT CALENDAR//JP","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+stamp,"DTSTART:"+fmt(start),"DTEND:"+fmt(end),"SUMMARY:"+icsEscape(event.name),"LOCATION:"+icsEscape(event.place),"DESCRIPTION:"+icsEscape((event.category||"")+" "+(event.memo||"")),"BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:明日のイベント："+icsEscape(event.name),"END:VALARM","BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:1時間後："+icsEscape(event.name),"END:VALARM","END:VEVENT","END:VCALENDAR"];
+ const blob=new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement("a");
+ link.href=url;link.download=(event.name||"joy-event").replace(/[\\/:*?"<>|]/g,"_")+".ics";
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
 function save(){
  localStorage.setItem(KEY,JSON.stringify(events));
  render();
@@ -140,7 +163,10 @@ function render(){
   del.className="delete";del.textContent="削除";
   del.onclick=()=>{if(confirm("この予定を削除する？")){events=events.filter(x=>x.id!==e.id);save();}};
  }
- div.append(date,title,info,document.createElement("br"),del);
+ const cal=document.createElement("button");
+ cal.className="calendar-add";cal.textContent="カレンダーに追加";
+ cal.onclick=()=>addToCalendar(e);
+ div.append(date,title,info,document.createElement("br"),cal,del);
  area.appendChild(div);
  });
 }
