@@ -41,8 +41,8 @@ def event_dates_from_news(body):
 def deadline_from(text):
     # Capture the closing date of an explicitly labelled application period.
     patterns = [
-        r"(?:受付期間|申込期間|応募期間)[^\\n]{0,100}?[～〜~から][^\\n]{0,50}?(20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日(?:[^\\n。]{0,12})?)",
-        r"(?:受付締切|申込締切|応募締切|締切)[：:： ]{0,3}(20\\d{2}年\\s*\\d{1,2}月\\s*\\d{1,2}日(?:[^\\n。]{0,12})?)",
+        r"(?:受付期間|申込期間|応募期間)[^\n]{0,100}?[～〜~から][^\n]{0,50}?(20\d{2}年\s*\d{1,2}月\s*\d{1,2}日(?:[^\n。]{0,12})?)",
+        r"(?:受付締切|申込締切|応募締切|締切)[：:： ]{0,3}(20\d{2}年\s*\d{1,2}月\s*\d{1,2}日(?:[^\n。]{0,12})?)",
     ]
     for pattern in patterns:
         match = re.search(pattern, text)
@@ -51,12 +51,12 @@ def deadline_from(text):
     return ""
 
 def clean_place(text):
-    match = re.search(r"(?:会場|開催場所)\\s*[：:]\\s*(.*)", text)
+    match = re.search(r"(?:会場|開催場所)\s*[：:]\s*(.*)", text)
     if not match:
         return ""
     value = match.group(1)
     value = re.split(r"開場|開演|チケット|受付|販売|配信|出演|日時|備考|詳細|▼", value)[0]
-    value = re.split(r"[。\\n]", value)[0]
+    value = re.split(r"[。\n]", value)[0]
     value = " ".join(value.split()).strip()
     return value[:80]
 
