@@ -254,6 +254,15 @@ eventForm.addEventListener("submit",e=>{
  memo:document.getElementById("memo").value
  };
  const wasEditing=editingEventId!==null;
+ const normalizeName=value=>String(value||"").toLowerCase().replace(/[\\s　・「」『』【】（）()！!？?.,，。ー‐－]/g,"");
+ const duplicate=[...officialEvents,...events].some(item=>
+  item.date===values.date&&normalizeName(item.name)===normalizeName(values.name)&&
+  !(wasEditing&&item.id===editingEventId)
+ );
+ if(duplicate){
+  alert("同じ日付・イベント名の予定がすでに登録されているよ！");
+  return;
+ }
  if(wasEditing){
   events=events.map(item=>item.id===editingEventId?{...item,...values}:item);
  }else{
