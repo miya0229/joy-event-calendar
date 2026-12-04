@@ -30,7 +30,7 @@ button:active{opacity:.7}
 .empty{text-align:center;color:#999;padding:25px 5px;font-size:14px}
 .dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.stat{background:white;border-radius:16px;padding:14px;box-shadow:0 3px 15px #2820440c}.stat small{display:block;color:#88799b;font-size:12px}.stat strong{display:block;font-size:22px;margin-top:5px;color:#7655a9}.next-event{grid-column:1/-1}.next-event strong{font-size:15px}.next-event span{display:block;color:#777;font-size:12px;margin-top:5px}
 .links a{display:block;color:#7655a9;padding:9px 0;text-decoration:none;border-bottom:1px solid #eee}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0 16px}.calendar-weekday{text-align:center;color:#91869f;font-size:11px;padding:5px 0}.calendar-day{min-height:54px;padding:6px 2px;background:#faf9fd;border:1px solid #eee9f5;border-radius:9px;color:#51465f;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}.calendar-day.today{border-color:#a98bd3}.calendar-day.has-events{background:#f0e9fa;color:#684a96;font-weight:bold}.calendar-day.selected{background:#8462bb;color:white}.calendar-day.empty-day{background:transparent;border-color:transparent}.calendar-count{font-size:10px;font-weight:normal}.month-row{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid #eee;align-items:flex-start}.month-day{min-width:48px;text-align:center;color:#7655a9;font-weight:bold}.month-day small{display:block;font-size:10px;color:#999}.month-info strong{display:block;font-size:14px}.month-info small{color:#888}\nfooter{text-align:center;color:#aaa;font-size:11px;padding:20px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0 16px}.calendar-weekday{text-align:center;color:#91869f;font-size:11px;padding:5px 0}.calendar-day{min-height:54px;padding:6px 2px;background:#faf9fd;border:1px solid #eee9f5;border-radius:9px;color:#51465f;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}.calendar-day.today{border-color:#a98bd3}.calendar-day.has-events{background:#f0e9fa;color:#684a96;font-weight:bold}.calendar-day.selected{background:#8462bb;color:white}.calendar-day.empty-day{background:transparent;border-color:transparent}.calendar-count{font-size:10px;font-weight:normal}.month-row{display:flex;gap:12px;padding:12px 4px;border-bottom:1px solid #eee;align-items:flex-start}.month-day{min-width:48px;text-align:center;color:#7655a9;font-weight:bold}.month-day small{display:block;font-size:10px;color:#999}.month-info strong{display:block;font-size:14px}.month-info small{color:#888}.deadline-note{display:inline-block;margin-top:7px;padding:5px 8px;border-radius:8px;background:#fff0f0;color:#c05265;font-size:12px;font-weight:bold}.deadline-note.soon{background:#ffe2e5;color:#b4233a}.deadline-note.closed{background:#eee;color:#888}\nfooter{text-align:center;color:#aaa;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
@@ -133,6 +133,18 @@ function updateDashboard(today){
  document.getElementById("nextEventDate").textContent=upcoming.length?upcoming[0].date+" ／ "+upcoming[0].category:"イベントを追加すると、ここに表示されるよ";
 }
 
+function deadlineStatus(value){
+ const m=value.match(/(20\\d{2})年\\s*(\\d{1,2})月\\s*(\\d{1,2})日/);
+ if(!m)return "申込締切："+value;
+ const end=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]),23,59,59);
+ const now=new Date();
+ const days=Math.ceil((end-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+ if(days<0)return "申込終了："+value;
+ if(days===0)return "本日締切！："+value;
+ if(days<=3)return "締切まであと"+days+"日："+value;
+ return "申込締切："+value+"（あと"+days+"日）";
+}
+
 function render(){
  const area=document.getElementById("events");
  const today=new Date().toLocaleDateString("sv-SE");
@@ -156,7 +168,7 @@ function render(){
  title.textContent=e.name;
  const info=document.createElement("small");
  info.textContent=e.category+" ／ "+(e.place||"場所未定")+(e.memo?" ／ "+e.memo:"");
- if(e.deadline){info.textContent+=" ／ 申込締切："+e.deadline;}
+ 
  const del=document.createElement("button");
  if(e.source==="official"){
   del.className="delete";del.textContent="公式ページ";
@@ -168,7 +180,21 @@ function render(){
  const cal=document.createElement("button");
  cal.className="calendar-add";cal.textContent="カレンダーに追加";
  cal.onclick=()=>addToCalendar(e);
- div.append(date,title,info,document.createElement("br"),cal,del);
+ div.append(date,title,info);
+ if(e.deadline){
+  const deadline=document.createElement("div");
+  deadline.className="deadline-note";
+  const m=e.deadline.match(/(20\\d{2})年\\s*(\\d{1,2})月\\s*(\\d{1,2})日/);
+  if(m){
+   const end=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]),23,59,59);
+   const days=Math.ceil((end-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/86400000);
+   if(days>=0&&days<=3)deadline.classList.add("soon");
+   if(days<0)deadline.classList.add("closed");
+  }
+  deadline.textContent="⏰ "+deadlineStatus(e.deadline);
+  div.appendChild(deadline);
+ }
+ div.append(document.createElement("br"),cal,del);
  area.appendChild(div);
  });
 }
@@ -248,7 +274,9 @@ function renderMonth(){
   const wd=document.createElement("small");wd.textContent=weekday+"曜日";day.appendChild(wd);
   const info=document.createElement("div");info.className="month-info";
   const title=document.createElement("strong");title.textContent=e.name;
-  const meta=document.createElement("small");meta.textContent=e.category+(e.time?" ／ "+e.time:"")+(e.place?" ／ "+e.place:"")+(e.deadline?" ／ 締切："+e.deadline:"");
-  info.append(title,meta);row.append(day,info);area.appendChild(row);
+  const meta=document.createElement("small");meta.textContent=e.category+(e.time?" ／ "+e.time:"")+(e.place?" ／ "+e.place:"");
+  info.append(title,meta);
+  if(e.deadline){const deadline=document.createElement("div");deadline.className="deadline-note";deadline.textContent="⏰ "+deadlineStatus(e.deadline);info.appendChild(deadline);}
+  row.append(day,info);area.appendChild(row);
  });
 }
