@@ -16,10 +16,15 @@ def get_soup(url):
     return BeautifulSoup(response.text, "html.parser")
 
 def dates_from(text):
+    # Prefer the event date shown in the detail-page heading, not application dates.
+    header_dates = set()
+    for m, d, y in re.findall(r"(\d{1,2})\.(\d{1,2})\s+[A-Z]{3}\.\s*(20\d{2})", text):
+        header_dates.add(f"{int(y):04d}-{int(m):02d}-{int(d):02d}")
+    if header_dates:
+        return sorted(header_dates)
+
     found = set()
     for y, m, d in re.findall(r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日", text):
-        found.add(f"{int(y):04d}-{int(m):02d}-{int(d):02d}")
-    for m, d, y in re.findall(r"(\d{1,2})\.(\d{1,2})\s+[A-Z]{3}\.\s*(20\d{2})", text):
         found.add(f"{int(y):04d}-{int(m):02d}-{int(d):02d}")
     return sorted(found)
 
@@ -63,6 +68,8 @@ def main():
             event_dates = dates_from(body)
             if not event_dates:
                 event_dates = dates_from(calendar_title)
+            place_match = re.search(r"(?:会場|開催場所)\\s*[：:]\\s*([^。]+)", body)
+            place = place_match.group(1).strip() if place_match else ""
             for event_date in event_dates:
                 if event_date < today:
                     continue
@@ -72,15 +79,16 @@ def main():
                     "date": event_date,
                     "time": "",
                     "category": category,
-                    "place": "",
+                    "place": place,
                     "memo": "公式サイトから自動取得",
                     "source": "official",
                     "url": url,
                 })
-        except requests.RequestException as exc:
-            print(f"取得失敗: {url}: {exc}")
 
-    unique = {item["id"]: item for item in events}
+    # Separate schedule links can point to the same event/date.
+    unique = {}
+    for item in events:
+        unique.setdefault((item["date"], item["name"]), item)
     result = sorted(unique.values(), key=lambda item: (item["date"], item["name"]))
     if not result:
         raise RuntimeError("日付付きの対象イベントを抽出できませんでした。安全のため空データで上書きしません。")
