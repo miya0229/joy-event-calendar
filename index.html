@@ -155,6 +155,7 @@ function render(){
  title.textContent=e.name;
  const info=document.createElement("small");
  info.textContent=e.category+" ／ "+(e.place||"場所未定")+(e.memo?" ／ "+e.memo:"");
+ if(e.deadline){info.textContent+=" ／ 申込締切："+e.deadline;}
  const del=document.createElement("button");
  if(e.source==="official"){
   del.className="delete";del.textContent="公式ページ";
@@ -197,9 +198,30 @@ document.getElementById("filters").addEventListener("click",e=>{
 });
 const monthPicker=document.getElementById("monthPicker");
 monthPicker.value=new Date().toLocaleDateString("sv-SE").slice(0,7);
+function renderMonth(){
+ const area=document.getElementById("monthEvents");
+ if(!area)return;
+ const month=monthPicker.value;
+ const all=[...officialEvents,...events].filter(e=>(e.date||"").slice(0,7)===month).sort((a,b)=>a.date.localeCompare(b.date));
+ area.innerHTML="";
+ if(!all.length){area.innerHTML='<div class="empty">この月の予定はまだないよ ♡</div>';return;}
+ all.forEach(e=>{
+  const row=document.createElement("div");row.className="month-row";
+  const day=document.createElement("div");day.className="month-day";
+  const d=new Date(e.date+"T00:00:00");
+  day.textContent=d.getDate()+"日";
+  const weekday=["日","月","火","水","木","金","土"][d.getDay()];
+  const wd=document.createElement("small");wd.textContent=weekday+"曜日";day.appendChild(wd);
+  const info=document.createElement("div");info.className="month-info";
+  const title=document.createElement("strong");title.textContent=e.name;
+  const meta=document.createElement("small");meta.textContent=e.category+(e.time?" ／ "+e.time:"")+(e.place?" ／ "+e.place:"")+(e.deadline?" ／ 締切："+e.deadline:"");
+  info.append(title,meta);row.append(day,info);area.appendChild(row);
+ });
+}
 monthPicker.addEventListener("change",renderMonth);
-fetch("./official-events.json").then(r=>r.ok?r.json():[]).then(data=>{officialEvents=Array.isArray(data)?data:[];render();}).catch(()=>{});
+fetch("./official-events.json").then(r=>r.ok?r.json():[]).then(data=>{officialEvents=Array.isArray(data)?data:[];render();renderMonth();}).catch(()=>{});
 render();
+renderMonth();
 </script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.log("PWA setup:",err)));}
