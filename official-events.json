@@ -6,6 +6,7 @@
     "time": "",
     "category": "特典会",
     "place": "",
+    "deadline": "",
     "memo": "公式サイトから自動取得",
     "source": "official",
     "url": "https://nearly-equal-joy.jp/schedule/detail/4048"
@@ -17,6 +18,7 @@
     "time": "",
     "category": "オンラインお話し会",
     "place": "",
+    "deadline": "",
     "memo": "公式サイトから自動取得",
     "source": "official",
     "url": "https://nearly-equal-joy.jp/schedule/detail/3978"
@@ -28,6 +30,7 @@
     "time": "",
     "category": "オンラインお話し会",
     "place": "",
+    "deadline": "",
     "memo": "公式サイトから自動取得",
     "source": "official",
     "url": "https://nearly-equal-joy.jp/schedule/detail/3979"
@@ -39,6 +42,7 @@
     "time": "",
     "category": "ライブ・コンサート",
     "place": "",
+    "deadline": "",
     "memo": "公式サイトから自動取得",
     "source": "official",
     "url": "https://nearly-equal-joy.jp/schedule/detail/3823"
@@ -50,6 +54,7 @@
     "time": "",
     "category": "ライブ・コンサート",
     "place": "",
+    "deadline": "",
     "memo": "公式サイトから自動取得",
     "source": "official",
     "url": "https://nearly-equal-joy.jp/schedule/detail/4080"
@@ -60,7 +65,8 @@
     "date": "2026-12-31",
     "time": "",
     "category": "ライブ・コンサート",
-    "place": "東京都・有明アリーナ 開場11:30 / 開演13:00予定 ▼会場チケット受付 プレオーダー受付(イープラス・抽選) 受付期間：2026年12月4日（金）15:00 ～ 12月8日（火）23:59まで https://eplus.jp/momoiroutagassen_10/ ▼\"ももいろ歌合戦\"特設サイト https://www.momoclo.net/momoiroutagassen_10 ▼当日の模様は「ABEMA」でも全編無料生放送されます",
+    "place": "東京都・有明アリーナ",
+    "deadline": "",
     "memo": "公式サイトから自動取得",
     "source": "official",
     "url": "https://nearly-equal-joy.jp/schedule/detail/4195"
