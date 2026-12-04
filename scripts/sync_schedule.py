@@ -25,14 +25,16 @@ def dates_from(text):
 
 def category_for(title, body):
     text = title + " " + body
-    if "ライブ/イベント" in text or "ライブ・イベント" in text:
-        return "リリースイベント" if "リリースイベント" in text else "ライブ・コンサート"
-    if "握手会" in text or "お話し会" in text or "撮影会" in text or "サイン会" in text or "特典会" in text:
-        if "オンライン個別お話し会" in text:
-            return "オンラインお話し会"
-        if "お話し会" in text and "オンライン" not in text:
-            return "お話し会"
+    if "オンライン" in text and "お話し会" in text:
+        return "オンラインお話し会"
+    if "リリースイベント" in text or "スペシャルリリース" in text:
+        return "リリースイベント"
+    if "お話し会" in text and "オンライン" not in text:
+        return "お話し会"
+    if any(word in text for word in ("握手会", "撮影会", "サイン会", "特典会")):
         return "特典会"
+    if "ライブ/イベント" in text or "ライブ・イベント" in text or "全国ツアー" in text or "コンサート" in text:
+        return "ライブ・コンサート"
     return None
 
 def main():
