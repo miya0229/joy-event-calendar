@@ -116,9 +116,9 @@ def main():
     for url, news_label in news_links.items():
         try:
             detail = get_soup(url)
-            body = "\\n".join(line.strip() for line in detail.stripped_strings)
+            body = "\n".join(line.strip() for line in detail.stripped_strings)
             title = detail.title.get_text(" ", strip=True) if detail.title else news_label
-            title = re.sub(r"\\s*[｜|].*$", "", title).strip()
+            title = re.sub(r"\s*[｜|].*$", "", title).strip()
             category = category_for(news_label + " " + title, body)
             if not category:
                 continue
