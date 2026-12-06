@@ -72,6 +72,30 @@
     "url": "https://nearly-equal-joy.jp/schedule/detail/4195"
   },
   {
+    "id": "news-4041-2027-01-09",
+    "name": "≒JOY スペシャルライブ＠東京公演",
+    "date": "2027-01-09",
+    "time": "15:00・18:00",
+    "category": "ライブ・コンサート",
+    "place": "竹芝ニューピアホール",
+    "deadline": "2027年1月13日 23:59まで",
+    "memo": "6thシングル発売記念スペシャルプレゼント／応募制",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/news/detail/4041"
+  },
+  {
+    "id": "news-4041-2027-01-10",
+    "name": "≒JOY スペシャルライブ＠大阪公演",
+    "date": "2027-01-10",
+    "time": "14:30・17:00",
+    "category": "ライブ・コンサート",
+    "place": "松下IMPホール",
+    "deadline": "2027年1月13日 23:59まで",
+    "memo": "6thシングル発売記念スペシャルプレゼント／応募制",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/news/detail/4041"
+  },
+  {
     "id": "official-news-4046-2027-01-11",
     "name": "≒JOY 6thシングル発売記念 個別お話し会",
     "date": "2027-01-11",
@@ -82,6 +106,30 @@
     "memo": "公式NEWSから自動取得",
     "source": "official",
     "url": "https://nearly-equal-joy.jp/news/detail/4046"
+  },
+  {
+    "id": "news-4041-2027-01-16",
+    "name": "≒JOY スペシャルライブ＠福岡公演",
+    "date": "2027-01-16",
+    "time": "14:30・17:00",
+    "category": "ライブ・コンサート",
+    "place": "TKPエルガーラホール",
+    "deadline": "2027年1月13日 23:59まで",
+    "memo": "6thシングル発売記念スペシャルプレゼント／応募制",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/news/detail/4041"
+  },
+  {
+    "id": "news-4041-2027-01-17",
+    "name": "≒JOY サンリオキャラクタースペシャルライブ",
+    "date": "2027-01-17",
+    "time": "18:00",
+    "category": "ライブ・コンサート",
+    "place": "竹芝ニューピアホール",
+    "deadline": "2027年1月13日 23:59まで",
+    "memo": "6thシングル発売記念スペシャルプレゼント／応募制・スマートフォン動画撮影タイムあり",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/news/detail/4041"
   },
   {
     "id": "official-news-3977-2027-01-24",
@@ -108,6 +156,42 @@
     "url": "https://nearly-equal-joy.jp/news/detail/4046"
   },
   {
+    "id": "news-4041-photo-2027-02-07",
+    "name": "≒JOYメンバー個別撮影会 vol.14",
+    "date": "2027-02-07",
+    "time": "",
+    "category": "特典会",
+    "place": "関東某所（当選者に案内）",
+    "deadline": "2027年1月13日 23:59まで",
+    "memo": "6thシングル発売記念スペシャルプレゼント／応募制",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/news/detail/4041"
+  },
+  {
+    "id": "news-4041-2027-02-09",
+    "name": "ニアジョイ会 vol.10",
+    "date": "2027-02-09",
+    "time": "15:30・18:00",
+    "category": "ライブ・コンサート",
+    "place": "代アニLIVEステーション",
+    "deadline": "2027年1月13日 23:59まで",
+    "memo": "6thシングル発売記念スペシャルプレゼント／応募制",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/news/detail/4041"
+  },
+  {
+    "id": "news-4039-2027-02-12",
+    "name": "超超・フライングジョイ2027",
+    "date": "2027-02-12",
+    "time": "15:00・19:00",
+    "category": "ライブ・コンサート",
+    "place": "府中の森芸術劇場 どりーむホール",
+    "deadline": "",
+    "memo": "昼・夜2公演",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/news/detail/4039"
+  },
+  {
     "id": "official-news-4043-2027-02-14",
     "name": "≒JOY 6thシングル発売記念 ツーショット撮影会",
     "date": "2027-02-14",
@@ -120,6 +204,18 @@
     "url": "https://nearly-equal-joy.jp/news/detail/4043"
   },
   {
+    "id": "news-4041-2027-02-14",
+    "name": "≒JOYサイン入りソロジャケットお渡し会 vol.12",
+    "date": "2027-02-14",
+    "time": "",
+    "category": "特典会",
+    "place": "関東某所（当選者に案内）",
+    "deadline": "2027年1月13日 23:59まで",
+    "memo": "6thシングル発売記念スペシャルプレゼント／応募制",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/news/detail/4041"
+  },
+  {
     "id": "official-news-3977-2027-02-20",
     "name": "≒JOY 6thシングル発売記念 オンライン個別お話し会",
     "date": "2027-02-20",
@@ -130,5 +226,17 @@
     "memo": "公式NEWSから自動取得",
     "source": "official",
     "url": "https://nearly-equal-joy.jp/news/detail/3977"
+  },
+  {
+    "id": "news-4114-2027-02-23",
+    "name": "≒JOY SPECIAL LIVE presented by BEAT AX",
+    "date": "2027-02-23",
+    "time": "12:00・17:00",
+    "category": "ライブ・コンサート",
+    "place": "京王アリーナTOKYO",
+    "deadline": "",
+    "memo": "昼・夜2公演",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/news/detail/4114"
   }
 ]
