@@ -48,6 +48,8 @@ button:active{opacity:.7}
 <input id="name" placeholder="例：ライブ・お話し会" required>
 <label>開催日</label>
 <input id="date" type="date" required>
+<label>申込締切（任意）</label>
+<input id="deadline" type="date">
 <label>時間</label>
 <input id="time" type="time">
 <label>イベント種類</label>
@@ -123,6 +125,7 @@ function addToCalendar(event){
 function save(){
  localStorage.setItem(KEY,JSON.stringify(events));
  render();
+ renderMonth();
 }
 
 function updateDashboard(today){
@@ -195,6 +198,7 @@ function render(){
    editingEventId=e.id;
    document.getElementById("name").value=e.name||"";
    document.getElementById("date").value=e.date||"";
+   document.getElementById("deadline").value=formatDeadlineInput(e.deadline);
    document.getElementById("time").value=e.time||"";
    document.getElementById("category").value=e.category||"その他";
    document.getElementById("place").value=e.place||"";
@@ -236,6 +240,15 @@ cancelEditButton.className="delete";
 cancelEditButton.textContent="編集をキャンセル";
 cancelEditButton.hidden=true;
 submitEventButton.insertAdjacentElement("afterend",cancelEditButton);
+function formatDeadlineLabel(value){
+ if(!value)return "";
+ const [y,m,d]=value.split("-").map(Number);
+ return y+"年 "+m+"月 "+d+"日";
+}
+function formatDeadlineInput(value){
+ const m=String(value||"").match(/(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日/);
+ return m?m[1]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[3]).padStart(2,"0"):"";
+}
 function resetEventEditor(){
  editingEventId=null;
  eventForm.reset();
@@ -248,6 +261,7 @@ eventForm.addEventListener("submit",e=>{
  const values={
  name:document.getElementById("name").value,
  date:document.getElementById("date").value,
+ deadline:formatDeadlineLabel(document.getElementById("deadline").value),
  time:document.getElementById("time").value,
  category:document.getElementById("category").value,
  place:document.getElementById("place").value,
@@ -284,6 +298,7 @@ document.getElementById("filters").addEventListener("click",e=>{
 });
 const monthPicker=document.getElementById("monthPicker");
 monthPicker.value=new Date().toLocaleDateString("sv-SE").slice(0,7);
+monthPicker.addEventListener("change",()=>{selectedMonthDay="";renderMonth();});
 function renderMonth(){
  const grid=document.getElementById("monthGrid");
  const area=document.getElementById("monthEvents");
@@ -339,3 +354,6 @@ function renderMonth(){
   row.append(day,info);area.appendChild(row);
  });
 }
+
+render();
+renderMonth();
