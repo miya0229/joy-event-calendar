@@ -1,6 +1,10 @@
 name: Update official JOY schedule
 
 on:
+  push:
+    paths:
+      - "scripts/fetch_official_schedule.py"
+      - ".github/workflows/update-official-schedule.yml"
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
