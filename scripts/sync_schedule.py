@@ -39,14 +39,30 @@ def event_dates_from_news(body):
     return sorted(found)
 
 def deadline_from(text):
-    # Capture the closing date of an explicitly labelled application period.
-    range_match = re.search(
-        r"(?:受付期間|申込期間|応募期間)[^\n]{0,100}?(20\d{2})年\s*\d{1,2}月\s*\d{1,2}日[^\n]{0,50}?[～〜~から][^\n]{0,30}?(?:(20\d{2})年\s*)?(\d{1,2}月\s*\d{1,2}日(?:[^\n。]{0,12})?)",
-        text,
-    )
-    if range_match:
-        year = range_match.group(2) or range_match.group(1)
-        return year + "年" + re.sub(r"\s*[a-zA-Z]+\s*$", "", " ".join(range_match.group(3).split())).strip()
+    # Find application rounds (e.g. 第10次応募受付) and keep the latest
+    # still-open closing date, rather than an obsolete first-round deadline.
+    today = date.today()
+    candidates = []
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    for i, line in enumerate(lines):
+        if not re.search(r"応募受付|受付期間|申込期間|応募期間|受付締切|申込締切|応募締切", line):
+            continue
+        window = " ".join(lines[i:i + 3])
+        dates = re.findall(r"(20\d{2})年\s*(\d{1,2})月\s*(\d{1,2})日", window)
+        parsed = []
+        for y, m, d in dates:
+            try:
+                parsed.append(date(int(y), int(m), int(d)))
+            except ValueError:
+                continue
+        if parsed:
+            closing = parsed[-1]
+            if closing >= today:
+                candidates.append(closing)
+    if candidates:
+        closing = max(candidates)
+        return f"{closing.year}年{closing.month}月{closing.day}日まで"
+    # Fallback for older article layouts with a single labelled deadline.
     direct_match = re.search(
         r"(?:受付締切|申込締切|応募締切|締切)[：:： ]{0,3}(20\d{2}年\s*\d{1,2}月\s*\d{1,2}日(?:[^\n。]{0,12})?)",
         text,
