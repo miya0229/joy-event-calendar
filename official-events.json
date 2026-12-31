@@ -36,16 +36,28 @@
     "url": "https://nearly-equal-joy.jp/news/detail/4041"
   },
   {
-    "id": "official-news-4046-2027-01-11",
+    "id": "official-4232-2027-01-11",
     "name": "≒JOY 6thシングル発売記念 個別お話し会",
     "date": "2027-01-11",
     "time": "11:00",
     "category": "お話し会",
-    "place": "幕張メッセ4ホール",
+    "place": "2027年1月11日（月・祝）：幕張メッセ4ホール",
     "deadline": "2026年12月10日（木）12:00まで",
-    "memo": "公式NEWSから自動取得",
+    "memo": "公式サイトから自動取得",
     "source": "official",
-    "url": "https://nearly-equal-joy.jp/news/detail/4046"
+    "url": "https://nearly-equal-joy.jp/schedule/detail/4232"
+  },
+  {
+    "id": "official-4191-2027-01-14",
+    "name": "≒JOY 4周年コンサート「≒JOY 4th ANNIVERSARY PREMIUM CONCERT」 発売記念オンライン個別サイン会",
+    "date": "2027-01-14",
+    "time": "",
+    "category": "特典会",
+    "place": "",
+    "deadline": "2027年2月8日まで",
+    "memo": "公式サイトから自動取得",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/schedule/detail/4191"
   },
   {
     "id": "news-4041-2027-01-16",
@@ -72,16 +84,28 @@
     "url": "https://nearly-equal-joy.jp/news/detail/4041"
   },
   {
-    "id": "official-news-3977-2027-01-24",
+    "id": "official-3980-2027-01-24",
     "name": "≒JOY 6thシングル発売記念 オンライン個別お話し会",
     "date": "2027-01-24",
     "time": "11:00",
     "category": "オンラインお話し会",
     "place": "オンライン",
     "deadline": "2026年12月17日（木）12:00まで",
-    "memo": "公式NEWSから自動取得",
+    "memo": "公式サイトから自動取得",
     "source": "official",
-    "url": "https://nearly-equal-joy.jp/news/detail/3977"
+    "url": "https://nearly-equal-joy.jp/schedule/detail/3980"
+  },
+  {
+    "id": "official-4192-2027-01-25",
+    "name": "≒JOY 4周年コンサート「≒JOY 4th ANNIVERSARY PREMIUM CONCERT」 発売記念オンライン個別サイン会",
+    "date": "2027-01-25",
+    "time": "",
+    "category": "特典会",
+    "place": "",
+    "deadline": "2027年2月8日まで",
+    "memo": "公式サイトから自動取得",
+    "source": "official",
+    "url": "https://nearly-equal-joy.jp/schedule/detail/4192"
   },
   {
     "id": "official-news-4046-2027-02-07",
